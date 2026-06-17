@@ -28,6 +28,7 @@ class RecipientNotificationResource extends JsonResource
             ],
             'history' => $this->history->map(fn ($log) => [
                 'status'     => $log->status->value,
+                'error'      => $log->error,
                 'created_at' => $log->createdAt,
             ])->values(),
             'created_at' => $this->createdAt,

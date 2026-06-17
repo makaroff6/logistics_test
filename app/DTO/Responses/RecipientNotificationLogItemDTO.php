@@ -13,6 +13,9 @@ class RecipientNotificationLogItemDTO extends DataTransferObject
     /** @var NotificationStatusEnum Статус доставки уведомления */
     private NotificationStatusEnum $status;
 
+    /** @var string|null Сообщение об ошибке при отправке */
+    private ?string $error = null;
+
     /** @var string Дата и время изменения статуса */
     private string $createdAt;
 
@@ -24,6 +27,17 @@ class RecipientNotificationLogItemDTO extends DataTransferObject
     public function setStatus(NotificationStatusEnum $status): self
     {
         $this->status = $status;
+        return $this;
+    }
+
+    public function getError(): ?string
+    {
+        return $this->error;
+    }
+
+    public function setError(?string $error): self
+    {
+        $this->error = $error;
         return $this;
     }
 

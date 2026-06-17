@@ -44,6 +44,7 @@ class RecipientNotificationHistoryService
             $history = $messageRecipient->logs->map(fn (MessageRecipientLog $log) =>
                 (new RecipientNotificationLogItemDTO)
                     ->setStatus($log->status)
+                    ->setError($log->error)
                     ->setCreatedAt(Carbon::parse($log->created_at)->toIso8601String())
             );
 

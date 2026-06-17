@@ -23,7 +23,7 @@
 | База данных | PostgreSQL 18.4 |
 | Очереди | RabbitMQ 3.13 |
 | Кеш / сессии | Redis (Alpine) |
-| Веб-сервер | Nginx 1.12 (Alpine) |
+| Веб-сервер | Nginx 1.24 (Alpine) |
 | Тестирование | PHPUnit 12.5, SQLite :memory: |
 | Контейнеризация | Docker Compose |
 
@@ -47,7 +47,7 @@ bash _develop/start
 2. Устанавливает Composer-зависимости
 3. Выполняет миграции БД
 
-После старта бэкенд доступен на **http://localhost:8081**.
+После старта бэкенд доступен на **http://localhost:8090**.
 
 ### Остановка окружения
 
@@ -117,7 +117,7 @@ docker exec -it smart-logistics-fpm php artisan test
 
 ## API
 
-Базовый URL: `http://localhost:8081/api`
+Базовый URL: `http://localhost:8090/api`
 
 ### 1. Приём сообщения
 
@@ -181,8 +181,8 @@ GET /api/recipients/{recipient}/notifications
                     "created_at": "2026-06-15T10:00:00.000000Z"
                 },
                 "history": [
-                    { "status": "in_queue", "created_at": "2026-06-15T09:58:00.000000Z" },
-                    { "status": "sent", "created_at": "2026-06-15T10:00:00.000000Z" }
+                    { "status": "in_queue", "error": null, "created_at": "2026-06-15T09:58:00.000000Z" },
+                    { "status": "sent", "error": null, "created_at": "2026-06-15T10:00:00.000000Z" }
                 ],
                 "created_at": "2026-06-15T09:58:00.000000Z",
                 "updated_at": "2026-06-15T10:00:00.000000Z"
@@ -339,7 +339,7 @@ docker exec -it smart-logistics-fpm php artisan test --filter="SendMessageLogSer
 
 | Контейнер | Порт | Назначение |
 |---|---|---|
-| `smart-logistics-nginx` | 8081 → 80 | Веб-сервер |
+| `smart-logistics-nginx` | 8090 → 80 | Веб-сервер |
 | `smart-logistics-fpm` | — | PHP-FPM 8.4 |
 | `smart-logistics-queue` | — | Очередь (Supervisor) |
 | `smart-logistics-db` | 5432 | PostgreSQL 18.4 |
