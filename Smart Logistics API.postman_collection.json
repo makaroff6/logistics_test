@@ -1,0 +1,409 @@
+{
+	"info": {
+		"_postman_id": "4e15d247-e49c-4d59-9c79-1fd23a3b85a1",
+		"name": "Smart Logistics API",
+		"description": "Коллекция запросов для тестирования API системы уведомлений Smart Logistics.\n\n## Эндпоинты\n\n| Метод | Путь | Описание |\n|---|---|---|\n| POST | /api/receive | Приём сообщения для отправки |\n| GET | /api/recipients/{id}/notifications | История и статус уведомлений подписчика |\n\n## Переменные\n\n- `base_url` — базовый URL API (по умолчанию http://localhost:8000)\n- `recipient_id` — ID подписчика для запроса истории",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "2977952"
+	},
+	"item": [
+		{
+			"name": "Add",
+			"item": [
+				{
+					"name": "Add — SMS Transaction",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 (idempotent)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"body\": \"test message\",\n    \"channel\": \"sms\",\n    \"type\": \"transaction\",\n    \"recipients\": [\n        \"+79001234567\",\n        \"+79007654321\"\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/add",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"add"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add — Email Marketing",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const timestamp = Date.now();",
+									"pm.variables.set('email_body', 'Marketing email ' + timestamp);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"body\": \"Test message\",\n    \"channel\": \"email\",\n    \"type\": \"marketing\",\n    \"recipients\": [\n        \"user1@example.com\",\n        \"user2@example.com\",\n        \"user3@example.com\"\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/add",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"add"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add — Валидация: пустое тело",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 422 (validation error)', function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"",
+									"pm.test('Error mentions body field', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.errors).to.have.property('body');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"body\": \"\",\n    \"channel\": \"sms\",\n    \"type\": \"transaction\",\n    \"recipients\": [\"+79001234567\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/add",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"add"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add — Валидация: неверный канал",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 422 (validation error)', function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"",
+									"pm.test('Error mentions channel field', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.errors).to.have.property('channel');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"body\": \"Test message\",\n    \"channel\": \"telegram\",\n    \"type\": \"transaction\",\n    \"recipients\": [\"+79001234567\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/add",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"add"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add — Валидация: пустой массив получателей",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 422 (validation error)', function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"",
+									"pm.test('Error mentions recipients field', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.errors).to.have.property('recipients');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"body\": \"Test message\",\n    \"channel\": \"sms\",\n    \"type\": \"transaction\",\n    \"recipients\": []\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/add",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"add"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Приём и регистрация сообщений для отправки"
+		},
+		{
+			"name": "Notifications History",
+			"item": [
+				{
+					"name": "Get Notifications — несуществующий подписчик (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 404', function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/recipients/99999/notifications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"recipients",
+								"99999",
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Notifications — существующий подписчик",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has recipient object', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data).to.have.property('recipient');",
+									"    pm.expect(json.data.recipient).to.have.property('id');",
+									"    pm.expect(json.data.recipient).to.have.property('channel');",
+									"    pm.expect(json.data.recipient).to.have.property('value');",
+									"});",
+									"",
+									"pm.test('Response has notifications array', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data).to.have.property('notifications');",
+									"    pm.expect(json.data.notifications).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/recipients/1/notifications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"recipients",
+								"1",
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "История и текущий статус уведомлений конкретного подписчика"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8090",
+			"type": "string"
+		},
+		{
+			"key": "recipient_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "new_recipient_id",
+			"value": "2",
+			"type": "string"
+		},
+		{
+			"key": "sms_recipient_id",
+			"value": "1",
+			"type": "string"
+		}
+	]
+}

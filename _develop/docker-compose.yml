@@ -1,0 +1,83 @@
+version: "3.0"
+
+services:
+    nginx:
+        container_name: smart-logistics-nginx
+        image: "nginx:1.24-alpine"
+        ports:
+            - 8090:80
+        volumes:
+            - "./nginx/configs/nginx.conf:/etc/nginx/nginx.conf:rw"
+            - "./nginx/configs/virtual.conf:/etc/nginx/conf.d/default.conf:rw"
+            - "./../:/data"
+        networks:
+            - smart-logistics
+        depends_on:
+            - fpm
+
+    fpm:
+        container_name: smart-logistics-fpm
+        build:
+            context: ./php-fpm
+        environment:
+            PHP_MEMORY_LIMIT: 4G
+        volumes:
+            - "./../:/data:rw"
+        networks:
+            - smart-logistics
+        depends_on:
+            - database
+            - rabbitmq
+
+    queue:
+        container_name: smart-logistics-queue
+        build:
+            context: ./php-fpm
+        environment:
+            PHP_MEMORY_LIMIT: 4G
+        volumes:
+            - "./../:/data:rw"
+            - "./php-fpm/configs/supervisor.conf:/etc/supervisor/supervisord.conf"
+        command: sh -c "/usr/bin/supervisord -c /etc/supervisor/supervisord.conf"
+        networks:
+            - smart-logistics
+        depends_on:
+            - database
+            - rabbitmq
+
+    database:
+        container_name: smart-logistics-db
+        image: "postgres:18.4"
+        volumes:
+            - "../_db:/var/lib/postgresql:rw"
+        environment:
+            - "POSTGRES_DB=smart-logistics"
+            - "POSTGRES_PASSWORD=123"
+        ports:
+            - "5432:5432"
+        networks:
+            - smart-logistics
+
+    redis:
+        image: redis:alpine
+        container_name: smart-logistics-redis
+        networks:
+            - smart-logistics
+
+    rabbitmq:
+        image: rabbitmq:3.13-management-alpine
+        container_name: smart-logistics-rabbitmq
+        ports:
+            - "15672:15672"
+            - "5672:5672"
+        environment:
+            RABBITMQ_DEFAULT_USER: guest
+            RABBITMQ_DEFAULT_PASS: guest
+        volumes:
+            - "../_rabbitmq:/var/lib/rabbitmq:rw"
+        networks:
+            - smart-logistics
+
+networks:
+    smart-logistics:
+        driver: bridge

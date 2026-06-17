@@ -1,0 +1,19 @@
+#!/bin/bash
+
+project_name="smart-logistics"
+
+parent_path=$( cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P )
+cd "$parent_path"
+
+# проверяем наличие команды docker-compose
+if ! [ -x "$(command -v docker-compose)" ]; then
+  compose_base_command="docker compose -p $project_name"
+else
+  compose_base_command="docker-compose -p $project_name"
+fi
+
+echo "Current folder is $PWD"
+$compose_base_command stop
+
+exit 0
+

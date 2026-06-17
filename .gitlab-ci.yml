@@ -1,0 +1,87 @@
+image: ${DEFAULT_RUNNER_IMAGE}
+
+variables:
+  PROJECT_PREFIX: ${CI_PROJECT_PATH_SLUG}_${CI_COMMIT_REF_SLUG}
+  CI_REGISTRY_PROJECT: "${CI_REGISTRY}/${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}"
+  IMAGE_TAG: ${CI_REGISTRY_PROJECT}/fpm:latest
+
+stages:
+  - build
+  - test
+  - deploy
+  - stop
+
+cache:
+  paths:
+    - vendor/
+
+build docker:
+  stage: build
+  image:
+    name: ${DEFAULT_RUNNER_IMAGE}
+    pull_policy: always
+  script:
+    - docker build --load -f _production/dockerfiles/Dockerfile -t "${CI_REGISTRY_PROJECT}/fpm:latest" .
+    - echo "$CI_JOB_TOKEN" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker push "${CI_REGISTRY_PROJECT}/fpm:latest"
+  only:
+    - master
+    - dev
+  tags:
+    - new_dev
+
+build:
+  needs: [ "build docker" ]
+  stage: build
+  image: "${CI_REGISTRY_PROJECT}/fpm:latest"
+  script:
+    - composer install
+  only:
+    - master
+    - dev
+  tags:
+    - new_dev
+
+test:
+  needs: [ "build" ]
+  stage: test
+  image: "${CI_REGISTRY_PROJECT}/fpm:latest"
+  services:
+    - name: postgres:18.4
+      alias: ff-db
+    - name: redis:8.8.0-alpine
+      alias: ff-redis
+  variables:
+    POSTGRES_PASSWORD: 123
+    POSTGRES_DB: testing
+    REDIS_PORT: 6379
+  script:
+    - ln -vsfn /data/vendor vendor
+    - cd /data/
+    - echo "${ENV_TESTING}" > .env.testing
+    - php vendor/bin/phpunit
+  only:
+    - master
+    - dev
+  tags:
+    - microservice
+
+deploy dev:
+  stage: deploy
+  image: "${CI_REGISTRY_PROJECT}/fpm:latest"
+  environment:
+    name: dev
+  before_script:
+    - echo "${ENV}" >> .env
+  script:
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - curl -LO https://repo.finn-flare.ru/deployer.phar
+    - php deployer.phar deploy dev
+  only:
+    - master
+    - dev
+  tags:
+    - new_dev
